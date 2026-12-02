@@ -7,7 +7,8 @@
  * dismissed 41 (fixed) · .panel, .backup-panel and .kpi-sub-panel now set color in the same rule
  * answered F4 · .btn-selected is a chosen chip in a choice group (revisar sin clasificar), tinted cool-soft, not a second amber call-to-action
  * answered F25 · the incident, affected-party and maintenance tables scroll horizontally (overflow-x:auto) on narrow screens; pinning the first column is a reasonable follow-up, left for a later pass
- * hero-review: n/a (app screen, no hero) · finish-review: subagent, see below */
+ * hero-review: n/a (app screen, no hero) · finish-review: subagent · 3 findings · 3 resolved
+ *   (mobile nav had no scroll affordance past 2 tabs: added an edge fade; Crítica and Alta badges read as twins: Crítica now a solid fill; "Accident Parking"/"Accident CC" filter options were untranslated: now "Accidente Parking"/"Accidente CC") */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -111,7 +112,7 @@ thead th[onclick]:hover { color: var(--color-ink); }
 /* ---- Badges: amber = a person, cool = the classifier, ok/bad = status --- */
 /* Chips, not pills (Console § Controls): 1px rule, 4px radius, tinted by meaning. */
 .badge { display: inline-flex; align-items: center; padding: var(--space-3xs) var(--space-xs); border-radius: 4px; border: 1px solid transparent; font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
-.badge-critica { background: var(--color-cool-soft); border-color: var(--color-cool); color: var(--color-ink); font-weight: 600; }
+.badge-critica { background: var(--color-cool); border-color: var(--color-cool); color: var(--color-paper-3); font-weight: 600; }
 .badge-alta { background: var(--color-cool-soft); border-color: var(--color-rule-2); color: var(--color-ink-2); }
 .badge-media, .badge-baja { background: none; border-color: var(--color-rule); color: var(--color-muted); }
 .badge-obert { background: var(--color-bad-soft); border-color: var(--color-bad); color: var(--color-ink); }
@@ -234,7 +235,9 @@ button.kpi-figure:focus-visible { outline: 2px solid var(--color-focus); outline
   .backup-months { grid-template-columns: 1fr; }
   .topbar { flex-direction: column; align-items: stretch; gap: 0; }
   .topbar-left { padding: var(--space-sm) 0; }
-  .topbar-nav { overflow-x: auto; }
+  /* Fundido en el borde derecho: señal de que hay más pestañas por scroll
+     (Operativa, Copias de seguridad) sin añadir una flecha o un menú. */
+  .topbar-nav { overflow-x: auto; -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); }
 }
 @media (max-width: 30rem) {
   table.ledger-scroll, .ledger-scroll-wrap table { display: block; }
