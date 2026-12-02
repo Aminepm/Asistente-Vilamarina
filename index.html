@@ -4,8 +4,10 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Incidencias de Seguridad — Vilamarina</title>
+<title>Incidencias de Seguridad: Vilamarina</title>
+<meta content="Registro, clasificación y seguimiento de incidencias de seguridad del Centre Comercial Vilamarina." name="description"/>
 <link href="img/logo-vilamarina.png" rel="icon" type="image/png"/>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="css/style.css" rel="stylesheet"/></head>
 <body>
 <div id="login-screen" class="login-screen">
@@ -38,7 +40,7 @@
 <img alt="Centre Comercial Vilamarina" src="img/logo-vilamarina.png"/>
 </div>
 <div>
-<div class="topbar-title">Vilamarina — Gestión de Incidencias</div>
+<div class="topbar-title">Vilamarina: Gestión de Incidencias</div>
 <div class="topbar-sub">Oficina de Gerencia</div>
 </div>
 </div>
@@ -66,34 +68,34 @@
 </div>
 <div class="header-actions">
 <button class="btn btn-accent" onclick="obrirModalNova()">
-<svg viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
           Nueva incidencia
         </button>
-<button class="btn btn-primary" onclick="exportarPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<button class="btn btn-outline" onclick="exportarPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
           Exportar PDF
         </button>
-<button class="btn btn-primary" id="btn-actualizar" onclick="actualizarAhora()">
-<svg viewbox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path></svg>
+<button class="btn btn-outline" id="btn-actualizar" onclick="actualizarAhora()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path></svg>
           <span id="btn-actualizar-texto">Actualizar ahora</span>
         </button>
 <button class="btn btn-outline" id="btn-revisar" onclick="abrirRevisionSinClasificar()" style="display:none">
-<svg viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
           Revisar sin clasificar
-          <span id="btn-revisar-count" class="badge badge-cat" style="margin-left:2px">0</span>
+          <span id="btn-revisar-count" class="badge badge-cat" style="margin-left:var(--space-3xs)">0</span>
         </button>
 <button class="btn btn-outline" onclick="verSoloAbiertas()">
-<svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
           Solo abiertas
         </button>
 </div>
 </div>
 <div class="metrics">
-<div class="metric" style="cursor:pointer" onclick="verTotalIncidencias()" title="Ver todas las incidencias"><div class="metric-label">Total</div><div class="metric-value" id="m-total">0</div></div>
-<div class="metric" style="cursor:pointer" onclick="verIncidenciasCriticas()" title="Ver incidencias críticas"><div class="metric-label">Críticas</div><div class="metric-value red" id="m-critica">0</div></div>
-<div class="metric" style="cursor:pointer" onclick="verIncidenciasAltas()" title="Ver incidencias de gravedad alta"><div class="metric-label">Altes</div><div class="metric-value amber" id="m-alta">0</div></div>
-<div class="metric" style="cursor:pointer" onclick="verSoloAbiertas()" title="Ver solo las incidencias abiertas"><div class="metric-label">Abiertas</div><div class="metric-value blue" id="m-obertes">0</div></div>
-<div class="metric" style="cursor:pointer" onclick="verIncidenciasEsteMes()" title="Ver incidencias de este mes"><div class="metric-label">Este mes</div><div class="metric-value green" id="m-mes">0</div></div>
+<button class="metric" onclick="verTotalIncidencias()" title="Ver todas las incidencias" type="button"><span class="metric-label">Total</span><span class="metric-value" id="m-total">0</span></button>
+<button class="metric" onclick="verIncidenciasCriticas()" title="Ver incidencias críticas" type="button"><span class="metric-label">Críticas</span><span class="metric-value" id="m-critica">0</span></button>
+<button class="metric" onclick="verIncidenciasAltas()" title="Ver incidencias de gravedad alta" type="button"><span class="metric-label">Altas</span><span class="metric-value" id="m-alta">0</span></button>
+<button class="metric" onclick="verSoloAbiertas()" title="Ver solo las incidencias abiertas" type="button"><span class="metric-label">Abiertas</span><span class="metric-value" id="m-obertes">0</span></button>
+<button class="metric" onclick="verIncidenciasEsteMes()" title="Ver incidencias de este mes" type="button"><span class="metric-label">Este mes</span><span class="metric-value" id="m-mes">0</span></button>
 </div>
 <div class="panel">
 <div class="panel-header">
@@ -165,15 +167,15 @@
 </div>
 <div class="header-actions">
 <button class="btn btn-outline" onclick="descarregarPlantillaPDF()">
-<svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
           Descargar plantilla PDF
         </button>
-<button class="btn btn-primary" onclick="exportarAfectatsPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<button class="btn btn-outline" onclick="exportarAfectatsPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
           Exportar PDF
         </button>
 <button class="btn btn-accent" onclick="obrirModalAfectat()">
-<svg viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
           Nuevo afectado
         </button>
 </div>
@@ -183,8 +185,8 @@
 <strong>Plantilla imprimible para seguridad</strong>
 <span>Descarga el PDF, imprímelo y entrégalo al vigilante para que lo rellene manualmente con los datos del cliente afectado.</span>
 </div>
-<button class="btn btn-accent" onclick="descarregarPlantillaPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<button class="btn btn-outline" onclick="descarregarPlantillaPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
         Descargar PDF
       </button>
 </div>
@@ -194,7 +196,7 @@
 <thead>
 <tr>
 <th>Nombre completo</th>
-<th>DNI/NIE</th>
+<th>Documento</th>
 <th>Teléfono</th>
 <th>Incidencia vinculada</th>
 <th>Asist. médica</th>
@@ -215,58 +217,52 @@
 <p>Distribución por tema, evolución mensual y descarga de informes por rango de fechas</p>
 </div>
 </div>
-<div class="panel" style="padding:18px 20px;margin-bottom:16px">
-<div class="filters" style="margin-bottom:4px">
-<label style="font-size:12px;font-weight:600;color:#5A6B7B">Desde <input id="inf-desde" type="date"/></label>
-<label style="font-size:12px;font-weight:600;color:#5A6B7B">Hasta <input id="inf-hasta" type="date"/></label>
+<div class="panel" style="padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-md)">
+<div class="filters">
+<label>Desde <input id="inf-desde" type="date"/></label>
+<label>Hasta <input id="inf-hasta" type="date"/></label>
 <button class="btn btn-outline btn-sm" onclick="aplicarRangoInformes()">Aplicar</button>
 <button class="btn btn-outline btn-sm" onclick="establecerRangoMTD()">Mes en curso (MTD)</button>
 <button class="btn btn-outline btn-sm" onclick="establecerRangoYTD()">Año en curso (YTD)</button>
 <button class="btn btn-outline btn-sm" onclick="establecerRangoTodo()">Todo el histórico</button>
 </div>
 </div>
-<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
-<div class="panel" style="flex:1;min-width:280px;padding:18px 20px">
-<h3 style="font-size:15px;margin-bottom:12px">Incidencias por tema</h3>
-<div id="inf-grafico" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap"></div>
+<div style="display:flex;gap:var(--space-md);flex-wrap:wrap;margin-bottom:var(--space-md)">
+<div class="panel" style="flex:1;min-width:280px;padding:var(--space-md) var(--space-lg)">
+<h2 class="panel-title" style="margin-bottom:var(--space-md)">Incidencias por tema</h2>
+<div id="inf-grafico"></div>
 </div>
-<div class="panel" style="flex:1;min-width:280px;padding:18px 20px">
-<h3 style="font-size:15px;margin-bottom:12px">Resumen mensual</h3>
+<div class="panel" style="flex:1;min-width:280px;padding:var(--space-md) var(--space-lg)">
+<h2 class="panel-title" style="margin-bottom:var(--space-md)">Resumen mensual</h2>
 <div style="overflow-x:auto"><table>
 <thead><tr><th>Mes</th><th>Total</th><th>Críticas</th><th>Altas</th><th>Abiertas</th></tr></thead>
 <tbody id="inf-tbody-mensual"></tbody>
 </table></div>
 </div>
 </div>
-<div class="panel" style="padding:18px 20px;margin-bottom:16px;background:radial-gradient(140% 140% at 100% 0%, rgba(20,184,166,0.10), transparent 55%), #fff;box-shadow:0 1px 3px rgba(15,27,45,0.06)">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-<h3 style="font-size:15px;margin:0">Evolución mensual de incidencias</h3>
-<span style="color:#B7C0CA;font-size:16px;letter-spacing:1px;line-height:1">⋯</span>
-</div>
+<div class="panel" style="padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-md)">
+<h2 class="panel-title" style="margin-bottom:var(--space-sm)">Evolución de incidencias</h2>
 <div id="inf-grafico-lineal"></div>
-<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
-<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4A5568">
-<span style="width:10px;height:10px;border-radius:3px;background:#14b8a6;display:inline-block"></span>
-          Total de incidencias
-        </div>
-<div id="inf-lineal-actualizado" style="font-size:11px;color:#9AA6B2;font-style:italic"></div>
+<div class="trend-legend">
+<span class="trend-legend__series"><span class="trend-legend__swatch"></span>Total de incidencias</span>
+<span id="inf-lineal-actualizado"></span>
 </div>
 </div>
 <div class="backup-panel">
-<h3>Descargar informes</h3>
+<h2 class="panel-title">Descargar informes</h2>
 <p>El informe en PDF desglosa, mes a mes, el número de incidencias, su gravedad y su tema dentro del rango de fechas seleccionado, listo para imprimir o enviar.</p>
 <div class="header-actions">
-<button class="btn btn-primary" onclick="descargarInformeMensualPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-          Descargar informe PDF (rango actual)
+<button class="btn btn-accent" onclick="descargarInformeMensualPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+          Informe PDF (rango actual)
         </button>
 <button class="btn btn-outline" onclick="descargarInformeMTDPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-          Descargar informe PDF mes en curso (MTD)
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+          Informe PDF del mes (MTD)
         </button>
-<button class="btn btn-accent" onclick="descargarInformeYTDPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-          Descargar informe PDF año en curso (YTD)
+<button class="btn btn-outline" onclick="descargarInformeYTDPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+          Informe PDF del año (YTD)
         </button>
 </div>
 </div>
@@ -276,24 +272,24 @@
 <div class="page-header">
 <div>
 <h1>Mantenimiento y Operativa</h1>
-<p>Averías, avisos técnicos y tareas operativas — independientes del registro de incidencias de seguridad</p>
+<p>Averías, avisos técnicos y tareas operativas, independientes del registro de incidencias de seguridad</p>
 </div>
 <div class="header-actions">
-<button class="btn btn-primary" onclick="exportarMantenimientoPDF()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<button class="btn btn-outline" onclick="exportarMantenimientoPDF()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
           Exportar PDF
         </button>
 <button class="btn btn-accent" onclick="obrirModalNova('Mantenimiento')">
-<svg viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
           Nuevo aviso de mantenimiento
         </button>
 </div>
 </div>
 <div class="metrics">
-<div class="metric"><div class="metric-label">Total</div><div class="metric-value" id="mt-total">0</div></div>
-<div class="metric"><div class="metric-label">Abiertas</div><div class="metric-value blue" id="mt-abiertas">0</div></div>
-<div class="metric"><div class="metric-label">Cerradas</div><div class="metric-value green" id="mt-cerradas">0</div></div>
-<div class="metric"><div class="metric-label">Este mes</div><div class="metric-value amber" id="mt-mes">0</div></div>
+<div class="metric"><span class="metric-label">Total</span><span class="metric-value" id="mt-total">0</span></div>
+<div class="metric"><span class="metric-label">Abiertas</span><span class="metric-value" id="mt-abiertas">0</span></div>
+<div class="metric"><span class="metric-label">Cerradas</span><span class="metric-value" id="mt-cerradas">0</span></div>
+<div class="metric"><span class="metric-label">Este mes</span><span class="metric-value" id="mt-mes">0</span></div>
 </div>
 <div class="panel">
 <div class="panel-header">
@@ -338,17 +334,17 @@
 </div>
 </div>
 <div class="backup-panel">
-<h3>Backup mensual</h3>
+<h2 class="panel-title">Backup mensual</h2>
 <p>Cada archivo incluye todas las incidencias del mes, los resúmenes, los correos originales y los datos de los afectados vinculados.</p>
 <div class="backup-months" id="backup-months">
-<div style="color:#7A8FA6;font-size:13px;padding:12px">Aún no hay incidencias registradas.</div>
+<div class="chart-empty">Aún no hay incidencias registradas.</div>
 </div>
 </div>
 <div class="backup-panel">
-<h3>Backup completo</h3>
+<h2 class="panel-title">Backup completo</h2>
 <p>Descarga todas las incidencias de todos los meses en un solo archivo.</p>
-<button class="btn btn-primary" onclick="exportarBackupComplet()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<button class="btn btn-accent" onclick="exportarBackupComplet()">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
         Descargar backup completo
       </button>
 </div>
@@ -411,7 +407,7 @@
 <div class="form-section">
 <div class="form-section-title">Correo original</div>
 <div class="form-row">
-<div class="form-group"><label>Pega aquí el texto del correo recibido</label><textarea id="n-correo" placeholder="Copia y pega el contenido del correo de seguridad..." style="min-height:90px;font-family:monospace;font-size:12px"></textarea></div>
+<div class="form-group"><label>Pega aquí el texto del correo recibido</label><textarea id="n-correo" placeholder="Copia y pega el contenido del correo de seguridad..." style="min-height:90px;font-family:var(--font-outlier);font-size:var(--text-xs)"></textarea></div>
 </div>
 </div>
 <div class="form-section">
@@ -433,7 +429,7 @@
 </div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-outline" onclick="generarResum()">✦ Generar resumen</button>
+<button class="btn btn-outline" onclick="generarResum()">Generar resumen</button>
 <button class="btn btn-outline" onclick="tancarModal('modal-nova')">Cancelar</button>
 <button class="btn btn-accent" onclick="guardarIncidencia()">Guardar incidencia</button>
 </div>
@@ -449,7 +445,7 @@
 <div class="modal-body" id="detall-body"></div>
 <div class="modal-footer">
 <button class="btn btn-outline" onclick="descarregarCorreo()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
         Descargar correo
       </button>
 <button class="btn btn-outline" onclick="tancarModal('modal-detall')">Cerrar</button>
@@ -462,7 +458,7 @@
 <div class="modal-overlay" id="modal-revisar" onclick="tancarModalFons(event,'modal-revisar')">
 <div class="modal" style="width:560px">
 <div class="modal-header">
-<h2>Revisar sin clasificar <span id="revisar-progreso" style="font-weight:400;font-size:13px;color:#7A8FA6"></span></h2>
+<h2>Revisar sin clasificar <span id="revisar-progreso" class="panel-note"></span></h2>
 <button class="modal-close" onclick="tancarModal('modal-revisar')">✕</button>
 </div>
 <div class="modal-body" id="revisar-body"></div>
@@ -548,7 +544,7 @@
 <div class="modal-body" id="da-body"></div>
 <div class="modal-footer">
 <button class="btn btn-outline" onclick="descarregarFitxaAfectat()">
-<svg viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
         Descargar ficha
       </button>
 <button class="btn btn-outline" onclick="tancarModal('modal-detall-afectat')">Cerrar</button>
@@ -563,6 +559,6 @@
 <script src="js/usuarios.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/vendor/logo-vilamarina.js"></script>
-<script src="js/kpis.js?v=4"></script>
+<script src="js/kpis.js?v=5"></script>
 <script src="js/app.js?v=27"></script></body>
 </html>

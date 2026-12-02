@@ -1,4 +1,10 @@
 
+// Iconos de los estados vacíos (línea, sin relleno, como el resto de la
+// interfaz): nunca un emoji como icono.
+var ICONO_LISTA_VACIA = '<svg aria-hidden="true" viewbox="0 0 24 24"><rect height="17" rx="2" width="14" x="5" y="4"></rect><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"></path><line x1="8" x2="16" y1="10" y2="10"></line><line x1="8" x2="16" y1="14" y2="14"></line></svg>';
+var ICONO_MANTENIMIENTO_VACIO = '<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.4 2.4-2.1-.7-.7-2.1z"></path></svg>';
+var ICONO_AFECTADO_VACIO = '<svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a8 8 0 0116 0v1"></path></svg>';
+
 let incidencies = [];
 let afectats = [];
 let nextId = 1;
@@ -162,7 +168,7 @@ function editarCampo(ev, id, campo) {
   if (!d) return;
   var opciones = campo === "gravedad" ? GRAVEDADES_EDITABLES : CATEGORIAS_EDITABLES;
   var valorActual = d[campo];
-  var html = '<select onchange="guardarCampoEditado(this,\'' + id + '\',\'' + campo + '\')" onblur="renderTabla()" style="font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid #D1D9E0">';
+  var html = '<select onchange="guardarCampoEditado(this,\'' + id + '\',\'' + campo + '\')" onblur="renderTabla()" style="font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--color-rule-2);background:var(--color-paper-3);color:var(--color-ink)">';
   opciones.forEach(function (op) {
     var etiqueta = campo === "gravedad" ? op : catEs(op);
     html += '<option value="' + op + '"' + (op === valorActual ? " selected" : "") + ">" + etiqueta + "</option>";
@@ -269,9 +275,9 @@ function renderRevisionActual() {
   if (revisarIndex >= revisarCola.length) {
     progreso.textContent = "";
     body.innerHTML = '<div style="text-align:center;padding:30px 10px">' +
-      '<div style="font-size:36px;margin-bottom:10px">✅</div>' +
-      '<div style="font-size:15px;color:#0F1B2D;margin-bottom:18px">Todo revisado.</div>' +
-      '<button class="btn btn-primary" onclick="tancarModal(\'modal-revisar\')">Cerrar</button>' +
+      '<div class="empty-icon" style="width:36px;height:36px"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></div>' +
+      '<div style="font-size:15px;color:var(--color-ink);margin-bottom:18px">Todo revisado.</div>' +
+      '<button class="btn btn-accent" onclick="tancarModal(\'modal-revisar\')">Cerrar</button>' +
       '</div>';
     return;
   }
@@ -280,17 +286,17 @@ function renderRevisionActual() {
   revisarSeleccion = { categoria: null, gravedad: null };
   progreso.textContent = "(" + (revisarIndex + 1) + " de " + revisarCola.length + ")";
   body.innerHTML =
-    '<div style="font-size:12px;color:#7A8FA6;margin-bottom:6px">' + formatData(d.fecha) + ' · ' + (d.hora || "") + 'h · ' + (d.ubicacion || "") + '</div>' +
-    '<div style="font-size:15px;line-height:1.5;color:#0F1B2D;background:#F8F9FA;border:1px solid #E2E6EA;border-radius:10px;padding:14px;margin-bottom:22px">' +
+    '<div style="font-size:12px;color:var(--color-muted);margin-bottom:6px">' + formatData(d.fecha) + ' · ' + (d.hora || "") + 'h · ' + (d.ubicacion || "") + '</div>' +
+    '<div style="font-size:15px;line-height:1.5;color:var(--color-ink);background:var(--color-paper-3);border:1px solid var(--color-rule);border-radius:10px;padding:14px;margin-bottom:22px">' +
       (d.resum || d.descripcion || "") +
     '</div>' +
-    '<div style="font-size:12px;font-weight:600;color:#5A6B7B;margin-bottom:8px;letter-spacing:.03em">CATEGORÍA</div>' +
+    '<div class="form-section-title">Categoría</div>' +
     '<div id="revisar-categorias" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">' +
       CATEGORIAS_REVISION.map(function (c) {
         return '<button type="button" class="btn btn-outline" data-valor="' + c + '" style="font-size:13px" onclick="revisarElegirCategoria(\'' + c + '\')">' + catEs(c) + '</button>';
       }).join("") +
     '</div>' +
-    '<div style="font-size:12px;font-weight:600;color:#5A6B7B;margin-bottom:8px;letter-spacing:.03em">GRAVEDAD</div>' +
+    '<div class="form-section-title">Gravedad</div>' +
     '<div id="revisar-gravedades" style="display:flex;flex-wrap:wrap;gap:8px">' +
       GRAVEDADES_EDITABLES.map(function (g) {
         return '<button type="button" class="btn btn-outline" data-valor="' + g + '" style="font-size:13px" onclick="revisarElegirGravedad(\'' + g + '\')">' + g + '</button>';
@@ -299,16 +305,18 @@ function renderRevisionActual() {
 }
 
 function revisarActualizarBotones() {
+  // Un chip seleccionado, no un segundo botón primario: evita que la
+  // pantalla de revisión muestre varios botones "rellenos" a la vez.
   var contCat = document.getElementById("revisar-categorias");
   if (contCat) contCat.querySelectorAll("button").forEach(function (btn) {
     var activo = btn.dataset.valor === revisarSeleccion.categoria;
-    btn.classList.toggle("btn-accent", activo);
+    btn.classList.toggle("btn-selected", activo);
     btn.classList.toggle("btn-outline", !activo);
   });
   var contGrav = document.getElementById("revisar-gravedades");
   if (contGrav) contGrav.querySelectorAll("button").forEach(function (btn) {
     var activo = btn.dataset.valor === revisarSeleccion.gravedad;
-    btn.classList.toggle("btn-accent", activo);
+    btn.classList.toggle("btn-selected", activo);
     btn.classList.toggle("btn-outline", !activo);
   });
 }
@@ -355,19 +363,19 @@ function renderTabla() {
   actualizarIndicadoresOrden();
   if (!filtrats.length) {
     const hayIncidencias = incidencies.some(d => !esCategoriaOperativa(d.categoria));
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="9"><div class="empty-icon">📋</div>${!hayIncidencias ? "Aún no hay incidencias registradas.<br><small>Haz clic en <strong>Nueva incidencia</strong> para añadir una.</small>" : "Ninguna incidencia coincide con los filtros seleccionados."}</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9"><div class="empty-icon">${ICONO_LISTA_VACIA}</div>${!hayIncidencias ? "Aún no hay incidencias registradas.<br><small>Haz clic en <strong>Nueva incidencia</strong> para añadir una.</small>" : "Ninguna incidencia coincide con los filtros seleccionados."}</td></tr>`;
     actualizarBarraSeleccion();
     return;
   }
   tbody.innerHTML = filtrats.map(d => `
     <tr class="${rowClass(d.gravedad)}">
       <td><input type="checkbox" class="chk-fila" onchange="toggleSeleccionFila('${d.id}',this.checked)" ${seleccionIncidencias.has(String(d.id))?"checked":""}/></td>
-      <td class="td-muted">${formatData(d.fecha)}</td>
-      <td class="td-muted">${d.hora}</td>
+      <td class="td-muted td-measured">${formatData(d.fecha)}</td>
+      <td class="td-muted td-measured">${d.hora}</td>
       <td><span class="badge ${badgeGravClass(d.gravedad)}" style="cursor:pointer" title="Haz clic para cambiar la gravedad" onclick="editarCampo(event,'${d.id}','gravedad')">${badgeGravLabel(d.gravedad)}</span></td>
       <td><span class="badge badge-cat" style="cursor:pointer" title="Haz clic para cambiar la categoría" onclick="editarCampo(event,'${d.id}','categoria')">${d.categoria}</span></td>
       <td class="td-muted" style="font-size:12px">${d.ubicacion}</td>
-      <td style="font-size:12px;color:#4A5568;max-width:200px">${d.resum||d.descripcion}</td>
+      <td style="font-size:12px;color:var(--color-ink-2);max-width:200px">${d.resum||d.descripcion}</td>
       <td><span class="badge ${d.estat==='Abierto'?'badge-obert':'badge-tancat'}">${d.estat}</span></td>
       <td><button class="btn btn-outline btn-sm" onclick="verIncidencia('${d.id}')">Ver incidencia</button></td>
     </tr>`).join("");
@@ -487,20 +495,20 @@ function obrirDetall(id) {
         <div class="detail-item"><div class="detail-label">Categoría</div><div class="detail-value"><span class="badge badge-cat">${d.categoria}</span></div></div>
         <div class="detail-item"><div class="detail-label">Ubicación</div><div class="detail-value">${d.ubicacion}</div></div>
         <div class="detail-item"><div class="detail-label">Estado</div><div class="detail-value"><span class="badge ${d.estat==='Abierto'?'badge-obert':'badge-tancat'}">${d.estat}</span></div></div>
-        ${d.enlace?`<div class="detail-item"><div class="detail-label">Informe original</div><div class="detail-value"><a href="${d.enlace}" target="_blank" rel="noopener">Abrir informe ↗</a></div></div>`:""}
+        ${d.enlace?`<div class="detail-item"><div class="detail-label">Informe original</div><div class="detail-value"><a href="${d.enlace}" target="_blank" rel="noopener">Abrir informe</a></div></div>`:""}
       </div>
     </div>
     <div class="detail-section">
       <div class="detail-section-title">Descripción y resumen</div>
       <div class="detail-grid">
         <div class="detail-item detail-full"><div class="detail-label">Resumen</div><div class="detail-value">${d.resum||"—"}</div></div>
-        <div class="detail-item detail-full"><div class="detail-label">Descripción completa</div><div class="detail-value" style="font-size:13px;color:#4A5568">${d.descripcion}</div></div>
+        <div class="detail-item detail-full"><div class="detail-label">Descripción completa</div><div class="detail-value" style="font-size:13px;color:var(--color-ink-2)">${d.descripcion}</div></div>
         <div class="detail-item detail-full"><div class="detail-label">Medidas adoptadas</div><div class="detail-value">${d.accion||"—"}</div></div>
       </div>
     </div>
-    ${d.imgCarpeta||d.imgRuta?`<div class="detail-section"><div class="detail-section-title">Imágenes / Vídeos de seguridad</div><div class="img-ref-box"><strong>Referencia de imágenes</strong>${d.imgCarpeta?`<div>📁 Carpeta: <strong>${d.imgCarpeta}</strong></div>`:""} ${d.imgRuta?`<div>📍 Ruta: <code style="font-size:11px">${d.imgRuta}</code></div>`:""} ${d.imgObs?`<div style="margin-top:4px">${d.imgObs}</div>`:""}</div></div>`:""}
+    ${d.imgCarpeta||d.imgRuta?`<div class="detail-section"><div class="detail-section-title">Imágenes / Vídeos de seguridad</div><div class="img-ref-box"><strong>Referencia de imágenes</strong>${d.imgCarpeta?`<div>Carpeta: <strong>${d.imgCarpeta}</strong></div>`:""} ${d.imgRuta?`<div>Ruta: <code style="font-size:11px;font-family:var(--font-outlier)">${d.imgRuta}</code></div>`:""} ${d.imgObs?`<div style="margin-top:4px">${d.imgObs}</div>`:""}</div></div>`:""}
     ${d.correo?`<div class="detail-section"><div class="detail-section-title">Correo original</div><div class="correo-box">${d.correo}</div></div>`:""}
-    ${af.length?`<div class="detail-section"><div class="detail-section-title">Afectados vinculados (${af.length})</div>${af.map(a=>`<div style="font-size:13px;padding:8px 0;border-bottom:1px solid #F0F2F5">${a.nom} — ${a.tel}${a.medica==='Sí'?' · <span style="color:#922B21">Asistencia médica</span>':""}</div>`).join("")}</div>`:""}
+    ${af.length?`<div class="detail-section"><div class="detail-section-title">Afectados vinculados (${af.length})</div>${af.map(a=>`<div style="font-size:13px;padding:8px 0;border-bottom:1px solid var(--color-rule)">${a.nom} — ${a.tel}${a.medica==='Sí'?' · <span style="color:var(--color-bad)">Asistencia médica</span>':""}</div>`).join("")}</div>`:""}
   `;
   document.getElementById("modal-detall").classList.add("open");
 }
@@ -704,18 +712,18 @@ function renderMantenimiento() {
 
   var lista = filtrarMantenimiento();
   if (!lista.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon">🔧</div>'+
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon">'+ICONO_MANTENIMIENTO_VACIO+'</div>'+
       (todos.length===0 ? "Aún no hay avisos de mantenimiento registrados." : "Ningún aviso coincide con los filtros seleccionados.")+
       '</td></tr>';
     return;
   }
   tbody.innerHTML = lista.map(function(d){
     return '<tr>'+
-      '<td class="td-muted">'+formatData(d.fecha)+'</td>'+
-      '<td class="td-muted">'+d.hora+'</td>'+
+      '<td class="td-muted td-measured">'+formatData(d.fecha)+'</td>'+
+      '<td class="td-muted td-measured">'+d.hora+'</td>'+
       '<td><span class="badge badge-cat">'+catEs(d.categoria)+'</span></td>'+
       '<td class="td-muted" style="font-size:12px">'+d.ubicacion+'</td>'+
-      '<td style="font-size:12px;color:#4A5568;max-width:200px">'+(d.resum||d.descripcion)+'</td>'+
+      '<td style="font-size:12px;color:var(--color-ink-2);max-width:200px">'+(d.resum||d.descripcion)+'</td>'+
       '<td><span class="badge '+(d.estat==='Abierto'?'badge-obert':'badge-tancat')+'">'+estadoEs(d.estat)+'</span></td>'+
       '<td><button class="btn btn-outline btn-sm" onclick="verIncidencia(\''+d.id+'\')">Ver</button></td>'+
       '</tr>';
@@ -723,6 +731,12 @@ function renderMantenimiento() {
 }
 
 // INFORMES
+// INF_COLORS: colores de cada categoría para el PDF (generarImagenGraficoCircularCanvas
+// dibuja en un <canvas>, que no entiende custom properties de CSS, así que
+// aquí necesitan ser un valor final). INF_COLORS_WEB es el mismo reparto de
+// categorías pero para la página en vivo: todas dentro de la familia "fría"
+// del tema (el color del instrumento/clasificador), solo variando en
+// claridad, para no introducir una segunda paleta de acento.
 var INF_COLORS = {
   "Robo": "#ef4444",
   "Daños": "#f59e0b",
@@ -730,6 +744,14 @@ var INF_COLORS = {
   "Accidente CC": "#3b82f6",
   "Accidente Laboral": "#06b6d4",
   "Incidencia Leve": "#10b981"
+};
+var INF_COLORS_WEB = {
+  "Robo": "var(--color-cat-robo)",
+  "Daños": "var(--color-cat-danys)",
+  "Accidente Parking": "var(--color-cat-accparking)",
+  "Accidente CC": "var(--color-cat-acccc)",
+  "Accidente Laboral": "var(--color-cat-acclaboral)",
+  "Incidencia Leve": "var(--color-cat-incbaixa)"
 };
 var INF_CATEGORIAS = ["Robo","Daños","Accidente Parking","Accidente CC","Accidente Laboral","Incidencia Leve"];
 var INF_MESOS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -815,44 +837,29 @@ function datosGraficoTema(lista) {
   }).sort(function(a,b){ return b.value-a.value; });
 }
 
-function construirGraficoCircular(datos) {
+// Parts de un tot: una barra apilada horizontal, no un donut (la propia
+// guía de Hallmark para datos lo prohíbe explícitamente: "parts of a
+// whole -> a stacked horizontal bar; never a pie, a donut or a gauge").
+// Debajo, el mismo listado en forma de filas sirve de leyenda y de acceso
+// directo a las incidencias de cada categoría.
+function construirGraficoTema(datos) {
   var total = datos.reduce(function(s,d){ return s+d.value; }, 0);
-  if (!total) return '<div style="color:#7A8FA6;font-size:13px;padding:12px">No hay incidencias en el rango seleccionado.</div>';
-  var size = 180, cx = 90, cy = 90, radius = 62, sw = 26;
-  var circ = 2*Math.PI*radius;
-  var acumulado = 0;
-  var svg = '<svg viewBox="0 0 '+size+' '+size+'" style="width:100%;height:auto;max-width:190px;overflow:visible">';
-  var etiquetas = '';
-  datos.forEach(function(d){
-    if (!d.value) return;
-    var frac = d.value/total;
-    var dash = frac*circ;
-    var onclick = 'mostrarIncidenciasCategoria(\''+d.label+'\')';
-    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="none" stroke="'+d.color+'" stroke-width="'+sw+'" ' +
-      'stroke-dasharray="'+dash.toFixed(2)+' '+(circ-dash).toFixed(2)+'" stroke-dashoffset="'+(-acumulado).toFixed(2)+'" ' +
-      'transform="rotate(-90 '+cx+' '+cy+')" style="cursor:pointer" onclick="'+onclick+'"><title>'+catEs(d.label)+': '+d.value+'</title></circle>';
-    var pct = Math.round(frac*100);
-    if (pct >= 6) {
-      var midFrac = (acumulado/circ) + frac/2;
-      var ang = (-90 + midFrac*360) * Math.PI/180;
-      var lx = cx + radius*Math.cos(ang);
-      var ly = cy + radius*Math.sin(ang);
-      etiquetas += '<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#fff" style="cursor:pointer" onclick="'+onclick+'">'+pct+'%</text>';
-    }
-    acumulado += dash;
-  });
-  svg += etiquetas;
-  svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(radius-sw/2-2)+'" fill="#fff"></circle>';
-  svg += '<text x="'+cx+'" y="'+(cy+6)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#0F1B2D">'+total+'</text>';
-  svg += '</svg>';
-  var leyenda = '<div style="display:flex;flex-direction:column;gap:8px;min-width:160px">' + datos.filter(function(d){ return d.value>0; }).map(function(d){
-    var pct = Math.round(d.value/total*100);
-    return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#2C3E50;cursor:pointer" onclick="mostrarIncidenciasCategoria(\''+d.label+'\')">' +
-      '<span style="width:10px;height:10px;border-radius:50%;background:'+d.color+';display:inline-block;flex-shrink:0"></span>' +
-      '<span>'+catEs(d.label)+'</span>' +
-      '<span style="margin-left:auto;color:#7A8FA6;font-size:12px">'+d.value+' · '+pct+'%</span></div>';
+  if (!total) return '<div class="chart-empty">No hay incidencias en el rango seleccionado.</div>';
+  var conDatos = datos.filter(function(d){ return d.value>0; });
+  var barra = '<div class="theme-bar" role="img" aria-label="Reparto de incidencias por categoría">' + conDatos.map(function(d){
+    var pct = d.value/total*100;
+    var color = INF_COLORS_WEB[d.label] || "var(--color-muted)";
+    return '<div class="theme-bar__seg" style="width:'+pct.toFixed(2)+'%;background:'+color+'" onclick="mostrarIncidenciasCategoria(\''+d.label+'\')" title="'+catEs(d.label)+': '+d.value+'"></div>';
   }).join('') + '</div>';
-  return svg + leyenda;
+  var lista = '<div class="theme-list">' + conDatos.map(function(d){
+    var pct = Math.round(d.value/total*100);
+    var color = INF_COLORS_WEB[d.label] || "var(--color-muted)";
+    return '<button type="button" class="theme-list__row" onclick="mostrarIncidenciasCategoria(\''+d.label+'\')">' +
+      '<span class="theme-list__swatch" style="background:'+color+'"></span>' +
+      '<span class="theme-list__label">'+catEs(d.label)+'</span>' +
+      '<span class="theme-list__value">'+d.value+' · '+pct+'%</span></button>';
+  }).join('') + '</div>';
+  return barra + lista;
 }
 
 var INF_COLOR_LINEA = "#14b8a6";
@@ -876,7 +883,7 @@ function ocultarTooltipInforme() {
 }
 
 function construirGraficoLineal(filasMes, esDiario) {
-  if (!filasMes.length) return '<div style="color:#7A8FA6;font-size:13px;padding:12px">No hay incidencias en el rango seleccionado.</div>';
+  if (!filasMes.length) return '<div class="chart-empty">No hay incidencias en el rango seleccionado.</div>';
   var etiquetar = esDiario ? diaCorto : nombreMesCorto;
   var width = 760, height = 200, padding = { left: 26, right: 16, top: 16, bottom: 28 };
   var plotW = width - padding.left - padding.right, plotH = height - padding.top - padding.bottom;
@@ -887,19 +894,19 @@ function construirGraficoLineal(filasMes, esDiario) {
   function xAt(i) { return padding.left + i*(barW+gap); }
   function hAt(v) { return maxV>0 ? (v/maxV)*plotH : 0; }
   var etiquetaCada = Math.ceil(n/10) || 1;
-  var svg = '<svg viewBox="0 0 '+width+' '+height+'" style="width:100%;height:auto;max-width:100%">';
-  svg += '<text x="8" y="'+(padding.top+plotH/2)+'" font-size="10" fill="#9AA6B2" text-anchor="middle" transform="rotate(-90 8 '+(padding.top+plotH/2)+')">Incidencias</text>';
+  var svg = '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Evolución de incidencias" style="width:100%;height:auto;max-width:100%">';
+  svg += '<text x="8" y="'+(padding.top+plotH/2)+'" font-size="10" fill="var(--color-muted)" text-anchor="middle" transform="rotate(-90 8 '+(padding.top+plotH/2)+')">Incidencias</text>';
   filasMes.forEach(function(f,i){
     var h = Math.max(hAt(f.total), f.total>0 ? 1.5 : 0);
     var x = xAt(i), y = padding.top + plotH - h;
     var etiqueta = etiquetar(f.mes).replace(/'/g, "&#39;");
     svg += '<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+barW.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="1.5" ' +
-      'fill="'+INF_COLOR_LINEA+'" style="cursor:pointer;transition:opacity .1s" ' +
+      'fill="var(--color-cool)" style="cursor:pointer;transition:opacity .1s" ' +
       'onmouseover="this.style.opacity=0.65;mostrarTooltipInforme(event,\''+etiqueta+'\','+f.total+')" ' +
       'onmousemove="mostrarTooltipInforme(event,\''+etiqueta+'\','+f.total+')" ' +
       'onmouseout="this.style.opacity=1;ocultarTooltipInforme()"></rect>';
     if (i % etiquetaCada === 0 || i === n-1) {
-      svg += '<text x="'+(x+barW/2).toFixed(2)+'" y="'+(height-8)+'" font-size="10" fill="#9AA6B2" text-anchor="middle">'+etiqueta+'</text>';
+      svg += '<text x="'+(x+barW/2).toFixed(2)+'" y="'+(height-8)+'" font-size="10" fill="var(--color-muted)" text-anchor="middle">'+etiqueta+'</text>';
     }
   });
   svg += '</svg>';
@@ -1042,27 +1049,28 @@ function resumenDiarioCompleto(lista, desde, hasta) {
 
 // Abre un modal con las incidencias de una categoría concreta dentro del
 // rango de fechas actualmente seleccionado en Informes. Se llama al hacer
-// clic en un porcentaje/segmento del gráfico circular o en su leyenda.
+// clic en un tramo de la barra de temas o en su leyenda.
 // Fila de una incidencia dentro del modal de listado genérico (ver
-// mostrarListadoIncidenciasModal). Al hacer clic se cierra el modal y se
-// abre el detalle completo de esa incidencia.
+// mostrarListadoIncidenciasModal). Es un <button>, no un <div onclick>, para
+// que quede accesible por teclado (focus-visible, gate 26a). Al hacer clic
+// se cierra el modal y se abre el detalle completo de esa incidencia.
 function filaListadoIncidencia(d) {
-  return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F5;cursor:pointer" ' +
+  return '<button type="button" class="incident-row" ' +
     'onclick="tancarModal(\'modal-categoria-informe\');obrirDetall(\''+d.id+'\')">' +
     '<span class="badge '+badgeGravClass(d.gravedad)+'" style="flex-shrink:0">'+badgeGravLabel(d.gravedad)+'</span>' +
-    '<div style="flex:1;min-width:0">' +
-    '<div style="font-size:12px;color:#7A8FA6">'+formatData(d.fecha)+' · '+d.hora+'h · '+(d.ubicacion||"")+' · '+
-    '<span class="badge badge-cat" style="font-size:10px;padding:1px 6px">'+catEs(d.categoria)+'</span></div>' +
-    '<div style="font-size:13px;color:#2C3E50;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(d.resum||d.descripcion||"")+'</div>' +
-    '</div>' +
+    '<span class="incident-row__body">' +
+    '<span class="incident-row__meta">'+formatData(d.fecha)+' · '+d.hora+'h · '+(d.ubicacion||"")+' · '+
+    '<span class="badge badge-cat" style="font-size:10px;padding:1px 6px">'+catEs(d.categoria)+'</span></span>' +
+    '<span class="incident-row__resum">'+(d.resum||d.descripcion||"")+'</span>' +
+    '</span>' +
     '<span class="badge '+(d.estat==="Abierto"?"badge-obert":"badge-tancat")+'" style="flex-shrink:0">'+estadoEs(d.estat)+'</span>' +
-    '</div>';
+    '</button>';
 }
 
-// Modal genérico de listado: usado por el gráfico circular de Informes y
-// por los contadores (Total, Críticas, Altas, Abiertas, Este mes, y los
-// del panel de KPIs) para mostrar de un vistazo las incidencias detrás de
-// un número, con acceso directo al detalle de cada una.
+// Modal genérico de listado: usado por la barra de temas de Informes y por
+// los contadores (Total, Críticas, Altas, Abiertas, Este mes, y los del
+// panel de KPIs) para mostrar de un vistazo las incidencias detrás de un
+// número, con acceso directo al detalle de cada una.
 function mostrarListadoIncidenciasModal(titulo, lista) {
   var listaOrdenada = lista.slice().sort(function(a,b){ return (b.fecha+b.hora).localeCompare(a.fecha+a.hora); });
   var tituloEl = document.getElementById("categoria-informe-titulo");
@@ -1070,7 +1078,7 @@ function mostrarListadoIncidenciasModal(titulo, lista) {
   var body = document.getElementById("categoria-informe-body");
   if (body) {
     body.innerHTML = listaOrdenada.length ? listaOrdenada.map(filaListadoIncidencia).join("") :
-      '<div style="color:#7A8FA6;font-size:13px;padding:12px">No hay incidencias que coincidan.</div>';
+      '<div class="chart-empty">No hay incidencias que coincidan.</div>';
   }
   document.getElementById("modal-categoria-informe").classList.add("open");
 }
@@ -1087,7 +1095,7 @@ function renderInformes() {
   var rango = getRangoInformes();
   var lista = incidenciesEnRango(rango.desde, rango.hasta);
   var grafico = document.getElementById("inf-grafico");
-  if (grafico) grafico.innerHTML = construirGraficoCircular(datosGraficoTema(lista));
+  if (grafico) grafico.innerHTML = construirGraficoTema(datosGraficoTema(lista));
   var filasAsc = resumenMensualCompleto(lista);
   // Si el rango cae dentro de un único mes (como MTD), un solo punto
   // mensual no sirve para ver tendencia: se agrupa por días en su lugar.
@@ -1266,7 +1274,7 @@ async function exportarAfectatsPDF() {
 function renderAfectats() {
   const tbody = document.getElementById("tbody-afectats");
   if (!afectats.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon">👤</div>Aún no hay afectados registrados.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon">'+ICONO_AFECTADO_VACIO+'</div>Aún no hay afectados registrados.</td></tr>';
     return;
   }
   tbody.innerHTML = afectats.map(a => {
@@ -1354,7 +1362,7 @@ function obrirDetallAfectat(id) {
     </div></div>
     <div class="detail-section"><div class="detail-section-title">Declaración y testigos</div>
     <div class="detail-grid">
-      <div class="detail-item detail-full"><div class="detail-label">Declaración del afectado</div><div class="detail-value" style="font-size:13px;color:#4A5568">${a.declaracio||"—"}</div></div>
+      <div class="detail-item detail-full"><div class="detail-label">Declaración del afectado</div><div class="detail-value" style="font-size:13px;color:var(--color-ink-2)">${a.declaracio||"—"}</div></div>
       <div class="detail-item"><div class="detail-label">Consentimiento</div><div class="detail-value"><span class="badge ${a.consentiment==='Sí'?'badge-baja':'badge-alta'}">${a.consentiment}</span></div></div>
       <div class="detail-item"><div class="detail-label">Testigos</div><div class="detail-value">${a.testimonis}</div></div>
       ${a.testimonis==="Sí"?`<div class="detail-item"><div class="detail-label">Nombre del testigo</div><div class="detail-value">${a.testNom||"—"}</div></div><div class="detail-item"><div class="detail-label">Tel. testigo</div><div class="detail-value">${a.testTel||"—"}</div></div>`:""}
@@ -1554,11 +1562,11 @@ function renderBackup() {
   const mesos = [...new Set(incidencies.map(i=>i.fecha.slice(0,7)))].sort().reverse();
   const noms = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   const container = document.getElementById("backup-months");
-  if (!mesos.length) { container.innerHTML='<div style="color:#7A8FA6;font-size:13px;padding:12px">Aún no hay incidencias registradas.</div>'; return; }
+  if (!mesos.length) { container.innerHTML='<div class="chart-empty">Aún no hay incidencias registradas.</div>'; return; }
   container.innerHTML = mesos.map(m=>{
     const [y,mo]=m.split("-");
     const count=incidencies.filter(i=>i.fecha.startsWith(m)).length;
-    return `<div class="month-card"><div class="month-card-info"><strong>${noms[parseInt(mo)-1]} ${y}</strong><span>${count} incidencia${count!==1?"s":""}</span></div><button class="btn btn-primary btn-sm" onclick="exportarBackupMes('${m}')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Descargar</button></div>`;
+    return `<div class="month-card"><div class="month-card-info"><strong>${noms[parseInt(mo)-1]} ${y}</strong><span>${count} incidencia${count!==1?"s":""}</span></div><button class="btn btn-primary btn-sm" onclick="exportarBackupMes('${m}')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Descargar</button></div>`;
   }).join("");
 }
 

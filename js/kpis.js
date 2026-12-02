@@ -111,12 +111,14 @@
     };
   }
 
+  // Una celda de la fila de cifras: un <button> cuando abre el listado
+  // detrás del número, un <div> de solo lectura si no.
   function card(label, val, onclick) {
-    var clickAttr = onclick ? ' onclick="' + onclick + '" style="flex:1;min-width:110px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer"' :
-      ' style="flex:1;min-width:110px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)"';
-    return '<div' + clickAttr + '>' +
-      '<div style="font-size:11px;letter-spacing:.05em;color:#6b7280;text-transform:uppercase">' + label + '</div>' +
-      '<div style="font-size:28px;font-weight:700;color:#111827;margin-top:4px">' + val + '</div></div>';
+    var tag = onclick ? 'button' : 'div';
+    var attrs = onclick ? ' type="button" class="kpi-figure" onclick="' + onclick + '"' : ' class="kpi-figure"';
+    return '<' + tag + attrs + '>' +
+      '<span class="kpi-figure-label">' + label + '</span>' +
+      '<span class="kpi-figure-value">' + val + '</span></' + tag + '>';
   }
 
   // Devuelve la lista de incidencias detrás de cada tarjeta de KPI,
@@ -147,64 +149,68 @@
   }
   window.verListaKPI = verListaKPI;
 
-  function bar(label, val, max, color) {
+  // Colores de categoría: los mismos tokens que usa la barra de temas de
+  // Informes (js/app.js, INF_COLORS_WEB), para que una categoría se lea
+  // igual en toda la aplicación.
+  var COLOR_BARRA = { danys: 'var(--color-cat-danys)', robos: 'var(--color-cat-robo)', accCC: 'var(--color-cat-acccc)', accParking: 'var(--color-cat-accparking)' };
+
+  function bar(label, val, max, colorVar) {
     var w = max > 0 ? Math.round(val / max * 100) : 0;
-    return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12px;color:#374151">' +
-      '<span>' + label + '</span><span>' + val + '</span></div>' +
-      '<div style="background:#f3f4f6;border-radius:6px;height:10px;margin-top:3px">' +
-      '<div style="width:' + w + '%;background:' + color + ';height:100%;border-radius:6px"></div></div></div>';
+    return '<div class="kpi-bar-row"><div class="kpi-bar-row__head">' +
+      '<span>' + label + '</span><span class="kpi-bar-row__value">' + val + '</span></div>' +
+      '<div class="kpi-bar-track"><div class="kpi-bar-fill" style="width:' + w + '%;background:' + colorVar + '"></div></div></div>';
   }
 
   function bodyHTML(k) {
     var catMax = Math.max(k.danys, k.robos, k.accCC, k.accParking, 1);
     var ctxMax = Math.max(k.robosCom, k.robosNoct, 1);
     var puntoCaliente = k.zonaTop
-      ? '<li style="margin-bottom:6px"><strong>Puntos calientes:</strong> la zona de <strong>' + k.zonaTop + '</strong> concentra el mayor número de incidencias detectadas por texto (' + k.zonaTopCount + '). Reforzar CCTV y rondas específicas ahí.</li>'
-      : '<li style="margin-bottom:6px"><strong>Puntos calientes:</strong> no se ha detectado ninguna zona repetida en el texto de las incidencias. Conviene registrar la ubicación de forma más sistemática (planta, zona, comercio) para poder identificar puntos calientes.</li>';
+      ? '<li><strong>Puntos calientes:</strong> la zona de <strong>' + k.zonaTop + '</strong> concentra el mayor número de incidencias detectadas por texto (' + k.zonaTopCount + '). Reforzar CCTV y rondas específicas ahí.</li>'
+      : '<li><strong>Puntos calientes:</strong> no se ha detectado ninguna zona repetida en el texto de las incidencias. Conviene registrar la ubicación de forma más sistemática (planta, zona, comercio) para poder identificar puntos calientes.</li>';
     // Patrón de robos por zona, calculado solo entre los robos (no se ve
     // tapado por otras categorías con más incidencias en otra zona, a
     // diferencia de "Puntos calientes" de arriba). Solo se muestra si esa
     // zona es distinta de la ya señalada en "Puntos calientes", para no
     // repetir la misma zona dos veces con la misma cifra.
     var robosEnZona = (k.zonaTopRobos && k.zonaTopRobos !== k.zonaTop)
-      ? '<li style="margin-bottom:6px"><strong>Robos concentrados en ' + k.zonaTopRobos + ' (' + k.zonaTopRobosCount + '):</strong> reforzar vigilancia, CCTV e iluminación específicamente en esa zona.</li>'
+      ? '<li><strong>Robos concentrados en ' + k.zonaTopRobos + ' (' + k.zonaTopRobosCount + '):</strong> reforzar vigilancia, CCTV e iluminación específicamente en esa zona.</li>'
       : '';
     var robosNocturnosBullet = k.robosNoct > 0
-      ? '<li style="margin-bottom:6px"><strong>Robos nocturnos en el exterior (' + k.robosNoct + '):</strong> con el centro cerrado, ocurren en zonas exteriores (aparcabicis, gimnasio). Priorizar CCTV con visión nocturna, iluminación y coordinación con Mossos/112.</li>'
+      ? '<li><strong>Robos nocturnos en el exterior (' + k.robosNoct + '):</strong> con el centro cerrado, ocurren en zonas exteriores (aparcabicis, gimnasio). Priorizar CCTV con visión nocturna, iluminación y coordinación con Mossos/112.</li>'
       : '';
     var robosComercialBullet = k.robosCom > 0
-      ? '<li style="margin-bottom:6px"><strong>Robos/hurtos en horario comercial (' + k.robosCom + '):</strong> se producen dentro de tiendas y restauración durante la apertura. Reforzar vigilancia en sala y coordinación con el personal de los locales.</li>'
+      ? '<li><strong>Robos/hurtos en horario comercial (' + k.robosCom + '):</strong> se producen dentro de tiendas y restauración durante la apertura. Reforzar vigilancia en sala y coordinación con el personal de los locales.</li>'
       : '';
     var categoriaMasFrecuente = k.categoriaTop.val > 0
-      ? '<li style="margin-bottom:6px"><strong>' + k.categoriaTop.label + ' (' + k.categoriaTop.val + '):</strong> es la categoría más frecuente del periodo. ' + (CONSEJO_CATEGORIA[k.categoriaTop.nombre] || '') + '</li>'
+      ? '<li><strong>' + k.categoriaTop.label + ' (' + k.categoriaTop.val + '):</strong> es la categoría más frecuente del periodo. ' + (CONSEJO_CATEGORIA[k.categoriaTop.nombre] || '') + '</li>'
       : '';
     return '' +
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0">' +
+      '<div class="kpi-figures">' +
         card('Total relevantes', k.total, "verListaKPI('total')") + card('Gravedad alta', k.gravAlta, "verListaKPI('gravAlta')") +
         card('Robos', k.robos, "verListaKPI('robos')") + card('Daños', k.danys, "verListaKPI('danys')") + card('Accid. CC', k.accCC, "verListaKPI('accCC')") + card('Accid. Parking', k.accParking, "verListaKPI('accParking')") +
       '</div>' +
-      '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">' +
-        '<div style="flex:1;min-width:240px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px">' +
-          '<div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:8px">Por categoría</div>' +
-          bar('Daños', k.danys, catMax, '#f59e0b') + bar('Robo', k.robos, catMax, '#ef4444') + bar('Accidente CC', k.accCC, catMax, '#8b5cf6') + bar('Accidente Parking', k.accParking, catMax, '#0ea5e9') +
+      '<div class="kpi-panels">' +
+        '<div class="kpi-sub-panel">' +
+          '<div class="kpi-sub-panel-title">Por categoría</div>' +
+          bar('Daños', k.danys, catMax, COLOR_BARRA.danys) + bar('Robo', k.robos, catMax, COLOR_BARRA.robos) + bar('Accidente CC', k.accCC, catMax, COLOR_BARRA.accCC) + bar('Accidente Parking', k.accParking, catMax, COLOR_BARRA.accParking) +
         '</div>' +
-        '<div style="flex:1;min-width:240px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px">' +
-          '<div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:8px">Robos según contexto</div>' +
-          bar('En horario comercial (apertura)', k.robosCom, ctxMax, '#ef4444') + bar('Nocturnos / exterior (cerrado)', k.robosNoct, ctxMax, '#7c3aed') +
-          '<div style="margin-top:8px;font-size:11px;color:#9ca3af;font-style:italic">Los robos nocturnos ocurren en zonas exteriores; el centro está cerrado.</div>' +
+        '<div class="kpi-sub-panel">' +
+          '<div class="kpi-sub-panel-title">Robos según contexto</div>' +
+          bar('En horario comercial (apertura)', k.robosCom, ctxMax, 'var(--color-cool)') + bar('Nocturnos / exterior (cerrado)', k.robosNoct, ctxMax, 'var(--color-cool)') +
+          '<div class="kpi-note">Los robos nocturnos ocurren en zonas exteriores; el centro está cerrado.</div>' +
         '</div>' +
       '</div>' +
-      '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 18px">' +
-        '<div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:10px">💡 Propuestas de mejora y prevención</div>' +
-        '<ul style="margin:0;padding-left:20px;color:#374151;font-size:13px;line-height:1.7">' +
+      '<div class="kpi-callout">' +
+        '<div class="kpi-callout-title">Propuestas de mejora y prevención</div>' +
+        '<ul class="kpi-callout-list">' +
           puntoCaliente +
           robosEnZona +
           robosNocturnosBullet +
           robosComercialBullet +
           categoriaMasFrecuente +
-          '<li style="margin-bottom:6px"><strong>Calidad del registro:</strong> conviene separar tareas operativas nocturnas (retirada de protocolo, incidencias técnicas) de las incidencias de seguridad, y añadir <strong>hora de cierre</strong> y <strong>ubicación estructurada</strong>.</li>' +
+          '<li><strong>Calidad del registro:</strong> conviene separar tareas operativas nocturnas (retirada de protocolo, incidencias técnicas) de las incidencias de seguridad, y añadir <strong>hora de cierre</strong> y <strong>ubicación estructurada</strong>.</li>' +
         '</ul>' +
-        '<div style="margin-top:10px;font-size:11px;color:#9ca3af;font-style:italic">Análisis orientativo basado en ' + k.total + ' incidencias. Al ser un volumen bajo, conviene validar la tendencia con varios meses de datos y contrastar con el responsable de seguridad.</div>' +
+        '<div class="kpi-callout-foot">Análisis orientativo basado en ' + k.total + ' incidencias. Al ser un volumen bajo, conviene validar la tendencia con varios meses de datos y contrastar con el responsable de seguridad.</div>' +
       '</div>';
   }
 
@@ -215,15 +221,15 @@
     if (!view) return null;
     var metrics = view.querySelector('.metrics');
     panel = document.createElement('div');
-    panel.className = 'panel';
+    panel.className = 'panel kpi-panel';
     panel.id = 'kpi-seguridad';
     panel.innerHTML =
-      '<h3 style="margin:0;font-size:16px;color:#111827;cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px">' +
-        '<span id="kpi-toggle" style="display:inline-block;transition:transform .2s;font-size:13px;color:#6b7280;transform:rotate(90deg)">▸</span>' +
-        '📊 KPIs de Seguridad ' +
-        '<span style="font-size:12px;font-weight:400;color:#6b7280" id="kpi-subtitle"></span>' +
+      '<h3 class="kpi-header">' +
+        '<span id="kpi-toggle" class="kpi-toggle">▸</span>' +
+        'KPIs de seguridad ' +
+        '<span class="kpi-subtitle" id="kpi-subtitle"></span>' +
       '</h3>' +
-      '<div id="kpi-seguridad-body" style="overflow:hidden;display:block;margin-top:12px"></div>';
+      '<div id="kpi-seguridad-body" class="kpi-body" style="overflow:hidden;display:block"></div>';
     if (metrics && metrics.nextSibling) {
       metrics.parentNode.insertBefore(panel, metrics.nextSibling);
     } else if (metrics) {
