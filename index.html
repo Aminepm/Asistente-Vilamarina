@@ -10,6 +10,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="css/style.css" rel="stylesheet"/></head>
 <body>
+<div id="login-screen" class="login-screen">
+<div class="login-box">
+<img alt="Centre Comercial Vilamarina" class="login-logo" src="img/logo-vilamarina.png"/>
+<div id="login-form-box" class="login-panel">
+<h2>Acceso restringido</h2>
+<p>Introduce tus credenciales para entrar</p>
+<div class="form-group"><label>Usuario</label><input autocomplete="username" id="login-usuario" placeholder="nombre.apellido" type="text"/></div>
+<div class="form-group"><label>Contraseña</label><input id="login-password" placeholder="••••••••" type="password"/></div>
+<div class="login-error" id="login-error" style="display:none"></div>
+<button class="btn btn-accent" id="login-btn" onclick="iniciarSesion()" style="width:100%">Iniciar sesión</button>
+<p class="login-link"><a href="#" onclick="mostrarRecuperar(event)">¿Has olvidado tu contraseña?</a></p>
+</div>
+<div id="recuperar-form-box" class="login-panel" style="display:none">
+<h2>Recuperar contraseña</h2>
+<p>Escribe tu usuario y, si tiene correo real asociado, te enviaremos un enlace para restablecer la contraseña.</p>
+<div class="form-group"><label>Usuario</label><input id="recuperar-usuario" placeholder="tu.usuario" type="text"/></div>
+<div class="login-error" id="recuperar-msg" style="display:none"></div>
+<button class="btn btn-accent" id="recuperar-btn" onclick="enviarRecuperacion()" style="width:100%">Enviar enlace</button>
+<p class="login-link"><a href="#" onclick="mostrarLogin(event)">Volver al inicio de sesión</a></p>
+</div>
+</div>
+</div>
+<div id="app-content">
 <div id="inf-tooltip" class="inf-tooltip"></div>
 <div class="topbar">
 <div class="topbar-left">
@@ -21,12 +44,18 @@
 <div class="topbar-sub">Oficina de Gerencia</div>
 </div>
 </div>
+<div class="topbar-right">
 <div class="topbar-nav">
 <button class="nav-btn active" onclick="canviarVista('incidencies', this)">Incidencias</button>
 <button class="nav-btn" onclick="canviarVista('afectats', this)">Afectados</button>
 <button class="nav-btn" onclick="canviarVista('informes', this)">Informes</button>
 <button class="nav-btn" onclick="canviarVista('mantenimiento', this)">Operativa</button>
 <button class="nav-btn" onclick="canviarVista('backup', this)">Copias de seguridad</button>
+</div>
+<div class="sesion-box">
+<span class="sesion-info" id="sesion-correo"></span>
+<button class="btn btn-outline btn-sm" onclick="cerrarSesion()">Cerrar sesión</button>
+</div>
 </div>
 </div>
 <div class="main">
@@ -81,27 +110,39 @@
 </select>
 <select id="f-categoria" onchange="renderTabla()">
 <option value="">Todas las categorías</option>
-<option value="Robatori">Robo</option>
-<option value="Danys">Daños</option>
-<option value="Accident Parking">Accidente Parking</option>
-<option value="Accident CC">Accidente CC</option>
-<option value="Accident Laboral">Accidente laboral</option>
-<option value="Incidència Baixa">Incidencia leve</option>
+<option value="Robo">Robo</option>
+<option value="Daños">Daños</option>
+<option value="Accidente Parking">Accidente Parking</option>
+<option value="Accidente CC">Accidente CC</option>
+<option value="Accidente Laboral">Accidente laboral</option>
+<option value="Incidencia Leve">Incidencia leve</option>
 </select>
 <select id="f-estat" onchange="renderTabla()">
 <option value="">Todos los estados</option>
-<option value="Obert">Abierto</option>
-<option value="Tancat">Cerrado</option>
+<option value="Abierto">Abierto</option>
+<option value="Cerrado">Cerrado</option>
 </select>
 <select id="f-mes" onchange="renderTabla()">
 <option value="">Todos los meses</option>
 </select>
 </div>
 </div>
+<div class="seleccion-bar" id="seleccion-bar" style="display:none">
+<span class="seleccion-count" id="seleccion-count"></span>
+<select id="sel-categoria-valor"></select>
+<button class="btn btn-outline btn-sm" onclick="aplicarCategoriaSeleccion(event)">Cambiar categoría</button>
+<select id="sel-estado-valor">
+<option value="Abierto">Abierto</option>
+<option value="Cerrado">Cerrado</option>
+</select>
+<button class="btn btn-outline btn-sm" onclick="aplicarEstadoSeleccion(event)">Cambiar estado</button>
+<button class="btn btn-outline btn-sm" onclick="limpiarSeleccion()">Cancelar selección</button>
+</div>
 <div style="overflow-x:auto">
 <table>
 <thead>
 <tr>
+<th style="width:30px"><input id="chk-todas" onchange="toggleSeleccionarTodas(this)" title="Seleccionar todas las visibles" type="checkbox"/></th>
 <th style="width:85px;cursor:pointer" onclick="ordenarPor('fecha')">Fecha <span id="orden-fecha" class="orden-icono"></span></th>
 <th style="width:60px;cursor:pointer" onclick="ordenarPor('hora')">Hora <span id="orden-hora" class="orden-icono"></span></th>
 <th style="width:90px;cursor:pointer" onclick="ordenarPor('gravedad')">Gravedad <span id="orden-gravedad" class="orden-icono"></span></th>
@@ -261,8 +302,8 @@
 </select>
 <select id="mt-estat" onchange="renderMantenimiento()">
 <option value="">Todos los estados</option>
-<option value="Obert">Abierto</option>
-<option value="Tancat">Cerrado</option>
+<option value="Abierto">Abierto</option>
+<option value="Cerrado">Cerrado</option>
 </select>
 </div>
 </div>
@@ -337,12 +378,12 @@
 <div class="form-group">
 <label>Categoría *</label>
 <select id="n-categoria">
-<option value="Robatori">Robo</option>
-<option value="Danys">Daños</option>
-<option value="Accident Parking">Accidente Parking</option>
-<option value="Accident CC">Accidente CC</option>
-<option value="Accident Laboral">Accidente laboral</option>
-<option value="Incidència Baixa">Incidencia leve</option>
+<option value="Robo">Robo</option>
+<option value="Daños">Daños</option>
+<option value="Accidente Parking">Accidente Parking</option>
+<option value="Accidente CC">Accidente CC</option>
+<option value="Accidente Laboral">Accidente laboral</option>
+<option value="Incidencia Leve">Incidencia leve</option>
 <option value="Mantenimiento">Mantenimiento</option>
 </select>
 </div>
@@ -382,8 +423,8 @@
 <div class="form-section">
 <div class="form-section-title">Estado</div>
 <div class="radio-group">
-<label><input checked="" name="n-estat" type="radio" value="Obert"/> Obert</label>
-<label><input name="n-estat" type="radio" value="Tancat"/> Tancat</label>
+<label><input name="n-estat" type="radio" value="Abierto"/> Abierto</label>
+<label><input checked="" name="n-estat" type="radio" value="Cerrado"/> Cerrado</label>
 </div>
 </div>
 </div>
@@ -510,7 +551,13 @@
 </div>
 </div>
 </div>
+</div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/usuarios.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/vendor/logo-vilamarina.js"></script>
 <script src="js/kpis.js?v=5"></script>
 <script src="js/app.js?v=27"></script></body>

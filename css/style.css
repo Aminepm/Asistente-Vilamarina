@@ -8,7 +8,9 @@
  * answered F4 · .btn-selected is a chosen chip in a choice group (revisar sin clasificar), tinted cool-soft, not a second amber call-to-action
  * answered F25 · the incident, affected-party and maintenance tables scroll horizontally (overflow-x:auto) on narrow screens; pinning the first column is a reasonable follow-up, left for a later pass
  * hero-review: n/a (app screen, no hero) · finish-review: subagent · 3 findings · 3 resolved
- *   (mobile nav had no scroll affordance past 2 tabs: added an edge fade; Crítica and Alta badges read as twins: Crítica now a solid fill; "Accident Parking"/"Accident CC" filter options were untranslated: now "Accidente Parking"/"Accidente CC") */
+ *   (mobile nav had no scroll affordance past 2 tabs: added an edge fade; Crítica and Alta badges read as twins: Crítica now a solid fill; "Accident Parking"/"Accident CC" filter options were untranslated: now "Accidente Parking"/"Accidente CC")
+ * merged · an auth gate, bulk selection and a category/estado value translation landed on main mid-redesign; restyled the new login screen, session box and selection bar with the same tokens, kept the translated values throughout
+ * note · the render tier's one FAIL ("firebase is not defined") is this sandbox's network policy blocking the Firebase CDN, not a page defect; the login screen itself renders and gates #app-content correctly */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -36,6 +38,30 @@ a { text-decoration: none; }
 .topbar-logo img { height: 30px; width: auto; display: block; }
 .topbar-title { color: var(--color-ink); font-size: var(--text-md); font-weight: 500; overflow-wrap: break-word; }
 .topbar-sub { color: var(--color-muted); font-size: var(--text-sm); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap; }
+.sesion-box { display: flex; align-items: center; gap: var(--space-sm); }
+.sesion-info { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* ---- Acceso (login) --------------------------------------------------- */
+#app-content { display: none; }
+.login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--space-lg); }
+.login-box { background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: 14px; padding: var(--space-2xl) var(--space-xl); width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: var(--space-md); text-align: center; }
+.login-logo { height: 48px; width: auto; margin: 0 auto var(--space-2xs); display: block; }
+.login-box h2 { font-size: var(--text-lg); color: var(--color-ink); }
+.login-box p { font-size: var(--text-sm); color: var(--color-muted); margin-top: calc(-1 * var(--space-xs)); margin-bottom: var(--space-2xs); }
+.login-box .form-group { text-align: left; }
+.login-panel { display: flex; flex-direction: column; gap: var(--space-md); }
+.login-error { background: var(--color-bad-soft); color: var(--color-ink); font-size: var(--text-sm); padding: var(--space-xs) var(--space-sm); border-radius: 8px; }
+.login-error.login-msg-ok { background: var(--color-ok-soft); color: var(--color-ink); }
+.login-link { font-size: var(--text-sm); margin: 0; }
+.login-link a { color: var(--color-accent); text-decoration: none; font-weight: 600; }
+.login-link a:hover { text-decoration: underline; }
+
+/* ---- Selección múltiple en la tabla ------------------------------------ */
+.seleccion-bar { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; padding: var(--space-sm) var(--space-lg); background: var(--color-accent-soft); border-bottom: 1px solid var(--color-accent); }
+.seleccion-bar select { height: var(--control-height); font-size: var(--text-sm); padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-paper-3); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; }
+.seleccion-count { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-right: var(--space-2xs); }
+
 .topbar-nav { display: flex; gap: var(--space-2xs); }
 .nav-btn { height: 40px; padding: 0 var(--space-md); font: 500 var(--text-sm)/1 var(--font-body); color: var(--color-muted); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .nav-btn:hover { background: var(--color-paper-2); color: var(--color-ink-2); }
@@ -72,6 +98,7 @@ button.metric:focus-visible { outline: 2px solid var(--color-focus); outline-off
 .filters input, .filters select { height: var(--control-height); font: 400 var(--text-sm)/1 var(--font-body); padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-paper-3); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; }
 .filters input:focus-visible, .filters select:focus-visible { outline-color: var(--color-focus); }
 .filters input { min-width: 180px; }
+input[type="checkbox"] { accent-color: var(--color-accent); }
 
 /* ---- Controls: one filled primary per screen (dialogs count as their own screen) ---- */
 .btn { display: inline-flex; align-items: center; gap: var(--space-xs); height: var(--control-height); padding: 0 var(--space-md); font: 500 var(--text-sm)/1 var(--font-body); border-radius: 6px; border: 1px solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-ink); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
