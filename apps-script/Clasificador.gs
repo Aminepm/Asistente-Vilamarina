@@ -1259,6 +1259,50 @@ function formatearHora(v) {
   return v == null ? '' : ('' + v);
 }
 
+/* === REGISTRO DE CORRECCIONES MANUALES DE CLASIFICACIÓN ===================
+   Cada vez que alguien cambia a mano la categoría o la gravedad de una
+   incidencia ya guardada (clic en la insignia de la tabla, selección
+   múltiple, o la pantalla de "Revisar sin clasificar"), es la señal más
+   fiable que existe de que la red de palabras clave o la IA se
+   equivocaron (o, si venía de "Sin clasificar", de qué debería haber
+   contestado el respaldo). Se registra en una pestaña aparte para poder
+   revisarla más adelante y convertir los patrones repetidos en nuevas
+   reglas o en descripciones más precisas para la IA — sin tocar la
+   lógica de clasificación en sí. */
+var HOJA_CORRECCIONES_NOMBRE = 'Correcciones clasificación';
+var HOJA_CORRECCIONES_CABECERA = ['Fecha', 'Fila', 'Campo', 'Valor anterior', 'Valor nuevo', 'Tipo', 'Resumen'];
+
+function obtenerHojaCorrecciones_() {
+  var libro = SpreadsheetApp.openById(SHEET_ID);
+  var hoja = libro.getSheetByName(HOJA_CORRECCIONES_NOMBRE);
+  if (!hoja) {
+    hoja = libro.insertSheet(HOJA_CORRECCIONES_NOMBRE);
+    hoja.appendRow(HOJA_CORRECCIONES_CABECERA);
+    hoja.getRange(1, 1, 1, HOJA_CORRECCIONES_CABECERA.length).setFontWeight('bold');
+  }
+  return hoja;
+}
+
+// hojaIncidencias es la hoja principal ya abierta por quien llama (evita
+// volver a abrir el Spreadsheet). No registra nada si el valor no ha
+// cambiado de verdad (p. ej. volver a guardar el mismo valor).
+function registrarCorreccionClasificacion_(hojaIncidencias, fila, campo, valorAnterior, valorNuevo) {
+  try {
+    valorAnterior = valorAnterior == null ? '' : String(valorAnterior);
+    valorNuevo = String(valorNuevo);
+    if (valorAnterior === valorNuevo) return;
+    var tipo = (!valorAnterior || valorAnterior === CATEGORIA_SIN_CLASIFICAR) ? 'Clasificación inicial' : 'Corrección';
+    var resumen = '';
+    try { resumen = hojaIncidencias.getRange(fila, 6).getValue() || ''; } catch (eResumen) {}
+    var hojaLog = obtenerHojaCorrecciones_();
+    hojaLog.appendRow([new Date(), fila, campo, valorAnterior, valorNuevo, tipo, resumen]);
+  } catch (e) {
+    // No dejar que un fallo al registrar el histórico impida guardar el
+    // cambio real que ha pedido quien usa la web.
+    Logger.log('No se pudo registrar la corrección de clasificación: ' + e);
+  }
+}
+
 // Guarda un cambio de categoria/gravedad hecho desde la tabla (edicion en
 // linea) directamente en la fila real de la Google Sheet. Protegido con
 // una clave compartida simple (Propiedades del script -> WRITE_SECRET):
@@ -1273,11 +1317,16 @@ function manejarGuardarCampo(e) {
     var fila = parseInt(e.parameter.fila, 10);
     if (!fila || fila < 2) throw new Error('Fila invalida');
     var columnas = { gravedad: 4, categoria: 5, estat: 7 };
-    var col = columnas[e.parameter.campo];
-    if (!col) throw new Error('Campo no editable: ' + e.parameter.campo);
+    var campo = e.parameter.campo;
+    var col = columnas[campo];
+    if (!col) throw new Error('Campo no editable: ' + campo);
     var valor = e.parameter.valor || '';
     if (!valor) throw new Error('Valor vacio');
     var hoja = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
+    if (campo === 'categoria' || campo === 'gravedad') {
+      var valorAnterior = hoja.getRange(fila, col).getValue();
+      registrarCorreccionClasificacion_(hoja, fila, campo, valorAnterior, valor);
+    }
     hoja.getRange(fila, col).setValue(valor);
     resultado = { ok: true };
     invalidarCacheListado();
