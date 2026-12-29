@@ -112,6 +112,27 @@ function filtrar() {
 }
 
 var ordenTabla = { campo: "fecha", direccion: -1 };
+
+// Paginación de la tabla de incidencias: 25 por página, para no tener que
+// desplazarse por cientos de filas de golpe. paginaFilasActuales guarda
+// las filas realmente pintadas en esta página (no todo el resultado
+// filtrado), que es lo que "Seleccionar todas las visibles" selecciona.
+var FILAS_POR_PAGINA = 25;
+var paginaActualIncidencias = 1;
+var paginaFilasActuales = [];
+
+// Volver a la página 1 al cambiar un filtro, la búsqueda o el orden: el
+// resultado es otro, así que no tiene sentido quedarse en la página 3 de
+// la lista anterior.
+function renderTablaFiltrada() {
+  paginaActualIncidencias = 1;
+  renderTabla();
+}
+
+function irAPaginaIncidencias(n) {
+  paginaActualIncidencias = n;
+  renderTabla();
+}
 var GRAVEDADES_EDITABLES = ["Crítica", "Alta", "Media", "Baja"];
 var CATEGORIAS_EDITABLES = ["Robo", "Daños", "Accidente Parking", "Accidente CC", "Accidente Laboral", "Incidencia Leve", "Operativa", "Mantenimiento"];
 
@@ -138,6 +159,7 @@ function valorOrden(d, campo) {
 function ordenarPor(campo) {
   if (ordenTabla.campo === campo) { ordenTabla.direccion = -ordenTabla.direccion; }
   else { ordenTabla.campo = campo; ordenTabla.direccion = 1; }
+  paginaActualIncidencias = 1;
   renderTabla();
 }
 
@@ -147,6 +169,7 @@ function ordenarPor(campo) {
 function verSoloAbiertas() {
   var sel = document.getElementById("f-estat");
   if (sel) sel.value = "Abierto";
+  paginaActualIncidencias = 1;
   renderTabla();
   var panel = document.querySelector("#view-incidencies .panel");
   if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -364,10 +387,20 @@ function renderTabla() {
   if (!filtrats.length) {
     const hayIncidencias = incidencies.some(d => !esCategoriaOperativa(d.categoria));
     tbody.innerHTML = `<tr class="empty-row"><td colspan="9"><div class="empty-icon">${ICONO_LISTA_VACIA}</div>${!hayIncidencias ? "Aún no hay incidencias registradas.<br><small>Haz clic en <strong>Nueva incidencia</strong> para añadir una.</small>" : "Ninguna incidencia coincide con los filtros seleccionados."}</td></tr>`;
+    paginaFilasActuales = [];
     actualizarBarraSeleccion();
+    actualizarPaginacionIncidencias(0, 0);
     return;
   }
-  tbody.innerHTML = filtrats.map(d => `
+  // Clamp: si un filtro o un borrado dejan la página actual fuera de
+  // rango, se retrocede a la última página que todavía existe.
+  const totalPaginas = Math.max(1, Math.ceil(filtrats.length / FILAS_POR_PAGINA));
+  if (paginaActualIncidencias > totalPaginas) paginaActualIncidencias = totalPaginas;
+  if (paginaActualIncidencias < 1) paginaActualIncidencias = 1;
+  const inicio = (paginaActualIncidencias - 1) * FILAS_POR_PAGINA;
+  paginaFilasActuales = filtrats.slice(inicio, inicio + FILAS_POR_PAGINA);
+
+  tbody.innerHTML = paginaFilasActuales.map(d => `
     <tr class="${rowClass(d.gravedad)}">
       <td><input type="checkbox" class="chk-fila" onchange="toggleSeleccionFila('${d.id}',this.checked)" ${seleccionIncidencias.has(String(d.id))?"checked":""}/></td>
       <td class="td-muted td-measured">${formatData(d.fecha)}</td>
@@ -380,20 +413,44 @@ function renderTabla() {
       <td><button class="btn btn-outline btn-sm" onclick="verIncidencia('${d.id}')">Ver incidencia</button></td>
     </tr>`).join("");
   var chkTodas = document.getElementById("chk-todas");
-  if (chkTodas) chkTodas.checked = filtrats.every(d => seleccionIncidencias.has(String(d.id)));
+  if (chkTodas) chkTodas.checked = paginaFilasActuales.every(d => seleccionIncidencias.has(String(d.id)));
   actualizarBarraSeleccion();
+  actualizarPaginacionIncidencias(filtrats.length, totalPaginas);
+}
+
+// Actualiza el texto "Mostrando X-Y de Z" y los botones Anterior/Siguiente
+// debajo de la tabla. total=0 oculta los controles (no hay nada que paginar).
+function actualizarPaginacionIncidencias(total, totalPaginas) {
+  var cont = document.getElementById("paginacion-incidencias");
+  if (!cont) return;
+  if (!total) { cont.style.display = "none"; return; }
+  cont.style.display = "flex";
+  var inicio = (paginaActualIncidencias - 1) * FILAS_POR_PAGINA + 1;
+  var fin = Math.min(paginaActualIncidencias * FILAS_POR_PAGINA, total);
+  var info = document.getElementById("paginacion-info");
+  if (info) info.textContent = "Mostrando " + inicio + "–" + fin + " de " + total + (total===1?" incidencia":" incidencias");
+  var pagina = document.getElementById("paginacion-pagina");
+  if (pagina) pagina.textContent = "Página " + paginaActualIncidencias + " de " + totalPaginas;
+  var anterior = document.getElementById("pag-anterior");
+  if (anterior) anterior.disabled = paginaActualIncidencias <= 1;
+  var siguiente = document.getElementById("pag-siguiente");
+  if (siguiente) siguiente.disabled = paginaActualIncidencias >= totalPaginas;
 }
 
 function toggleSeleccionFila(id, marcada) {
   if (marcada) seleccionIncidencias.add(String(id));
   else seleccionIncidencias.delete(String(id));
   var chkTodas = document.getElementById("chk-todas");
-  if (chkTodas) chkTodas.checked = filtrar().every(d => seleccionIncidencias.has(String(d.id)));
+  if (chkTodas) chkTodas.checked = paginaFilasActuales.every(d => seleccionIncidencias.has(String(d.id)));
   actualizarBarraSeleccion();
 }
 
+// Solo marca/desmarca las filas de ESTA página (coherente con el título
+// "Seleccionar todas las visibles" de la casilla de cabecera): con
+// paginación, "todas" ya no puede significar "todas las que coinciden con
+// el filtro", que pueden estar repartidas en varias páginas.
 function toggleSeleccionarTodas(checkbox) {
-  filtrar().forEach(function (d) {
+  paginaFilasActuales.forEach(function (d) {
     if (checkbox.checked) seleccionIncidencias.add(String(d.id));
     else seleccionIncidencias.delete(String(d.id));
   });

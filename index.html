@@ -100,15 +100,15 @@
 <div class="panel">
 <div class="panel-header">
 <div class="filters">
-<input id="f-buscar" oninput="renderTabla()" placeholder="Buscar..." type="text"/>
-<select id="f-gravedad" onchange="renderTabla()">
+<input id="f-buscar" oninput="renderTablaFiltrada()" placeholder="Buscar..." type="text"/>
+<select id="f-gravedad" onchange="renderTablaFiltrada()">
 <option value="">Todas las gravedades</option>
 <option value="Crítica">Crítica</option>
 <option value="Alta">Alta</option>
 <option value="Media">Media</option>
 <option value="Baja">Baja</option>
 </select>
-<select id="f-categoria" onchange="renderTabla()">
+<select id="f-categoria" onchange="renderTablaFiltrada()">
 <option value="">Todas las categorías</option>
 <option value="Robo">Robo</option>
 <option value="Daños">Daños</option>
@@ -117,12 +117,12 @@
 <option value="Accidente Laboral">Accidente laboral</option>
 <option value="Incidencia Leve">Incidencia leve</option>
 </select>
-<select id="f-estat" onchange="renderTabla()">
+<select id="f-estat" onchange="renderTablaFiltrada()">
 <option value="">Todos los estados</option>
 <option value="Abierto">Abierto</option>
 <option value="Cerrado">Cerrado</option>
 </select>
-<select id="f-mes" onchange="renderTabla()">
+<select id="f-mes" onchange="renderTablaFiltrada()">
 <option value="">Todos los meses</option>
 </select>
 </div>
@@ -155,6 +155,14 @@
 </thead>
 <tbody id="tbody"></tbody>
 </table>
+</div>
+<div class="pagination" id="paginacion-incidencias">
+<span class="pagination__info" id="paginacion-info"></span>
+<div class="pagination__controls">
+<button class="btn btn-outline btn-sm" id="pag-anterior" onclick="irAPaginaIncidencias(paginaActualIncidencias-1)">Anterior</button>
+<span class="pagination__pagina" id="paginacion-pagina"></span>
+<button class="btn btn-outline btn-sm" id="pag-siguiente" onclick="irAPaginaIncidencias(paginaActualIncidencias+1)">Siguiente</button>
+</div>
 </div>
 </div>
 </div>
@@ -560,5 +568,5 @@
 <script src="js/auth.js"></script>
 <script src="js/vendor/logo-vilamarina.js"></script>
 <script src="js/kpis.js?v=5"></script>
-<script src="js/app.js?v=27"></script></body>
+<script src="js/app.js?v=28"></script></body>
 </html>
